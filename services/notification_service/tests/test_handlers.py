@@ -7,7 +7,6 @@ from sqlalchemy import func, select
 
 from app.events import IncomingEvent
 from app.handlers import handle_event
-from app.models import Notification
 from app.channels import SmsProviderError
 from app.models import Notification, NotificationStatus
 
