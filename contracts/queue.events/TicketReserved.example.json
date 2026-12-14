@@ -8,7 +8,7 @@
     "queue_name": "Dentist",
     "served_at": null,
     "status": "RESERVED",
-    "ticket_number": 7,
+    "ticket_number_": 7,
     "user_id": 42
   },
   "event_id": "00000000-0000-0000-0000-000000000006",

@@ -43,7 +43,7 @@ class QueueEntryData(Closed):
     queue_entry_id: int
     queue_id: int
     user_id: int
-    ticket_number: int
+    ticket_number_: int
     status: str
     joined_at: datetime
     called_at: datetime | None = None
@@ -124,7 +124,7 @@ EVENT_MODELS: dict[EventType, type[EventEnvelope]] = {
 
 def examples() -> dict[str, EventEnvelope]:
     at = datetime(2026, 11, 6, 9, 0, tzinfo=timezone.utc)
-    base = dict(queue_entry_id=12, queue_id=3, user_id=42, ticket_number=7, joined_at=at, queue_name="Dentist")
+    base = dict(queue_entry_id=12, queue_id=3, user_id=42, ticket_number_=7, joined_at=at, queue_name="Dentist")
 
     def envelope(model: type[EventEnvelope], n: int, data: BaseModel) -> EventEnvelope:
         return model(event_id=UUID(int=n), occurred_at=at, data=data)

@@ -58,7 +58,7 @@
           "title": "Status",
           "type": "string"
         },
-        "ticket_number": {
+        "ticket_number_": {
           "title": "Ticket Number",
           "type": "integer"
         },
@@ -71,7 +71,7 @@
         "queue_entry_id",
         "queue_id",
         "user_id",
-        "ticket_number",
+        "ticket_number_",
         "status",
         "joined_at"
       ],
