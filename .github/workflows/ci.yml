@@ -76,3 +76,86 @@ jobs:
           path: services/${{ matrix.service }}/test-report.xml
           retention-days: 7
           if-no-files-found: error
+
+  contract-drift:
+    name: Contract drift (${{ matrix.service }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ queue_service, payment_service ]
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            services/${{ matrix.service }}/requirements.txt
+            services/${{ matrix.service }}/requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r services/${{ matrix.service }}/requirements-dev.txt
+
+      - name: Check that contracts/ matches the code
+        run: python tools/schemas.py check --service services/${{ matrix.service }}
+
+  registry-compat:
+    name: Registry compatibility
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the code and its parent commit
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            services/queue_service/requirements.txt
+            services/queue_service/requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r services/queue_service/requirements-dev.txt
+
+      - name: Start Kafka and Schema Registry
+        run: docker compose -f docker-compose.yml up -d schema-registry
+
+      - name: Wait until the registry answers
+        run: |
+          for i in $(seq 1 45); do
+            if curl -sf http://localhost:8081/subjects > /dev/null; then
+              echo "registry is up"
+              exit 0
+            fi
+            echo "waiting ($i/45)..."
+            sleep 2
+          done
+          echo "registry did not start in time"
+          exit 1
+
+      - name: Register the previous contracts (baseline)
+        run: |
+          rm -rf contracts
+          git checkout HEAD~1 -- contracts
+          python tools/schemas.py register --registry http://localhost:8081
+          rm -rf contracts
+          git checkout HEAD -- contracts
+
+      - name: Check the current contracts against the baseline
+        run: python tools/schemas.py compat --registry http://localhost:8081
+
+      - name: Show container logs (only on failure)
+        if: failure()
+        run: docker compose -f docker-compose.yml logs --no-color schema-registry kafka
