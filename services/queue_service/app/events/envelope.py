@@ -1,5 +1,4 @@
 # services/queue_service/app/events/envelope.py
-from datetime import datetime
 
 from app.events.catalog import EVENT_MODELS, EventEnvelope, EventType
 from app.models.queue_entry import QueueEntry, QueueEntryStatus

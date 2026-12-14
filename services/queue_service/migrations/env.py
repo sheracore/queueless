@@ -8,9 +8,6 @@ from alembic import context
 from app.database import Base
 from app.config import settings
 
-from app.models.business import Business
-from app.models.queue import Queue
-from app.models.queue_entry import QueueEntry
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -75,7 +75,7 @@ def mark_no_show(
     "/entries/{entry_id}/leave",
     response_model=QueueEntryResponse,
 )
-def serve_entry(
+def leave_entry(
         queue_id: int,
         entry_id: int,
         data: QueueLeaveRequest,
